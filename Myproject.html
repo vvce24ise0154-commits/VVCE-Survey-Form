@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Campus Pulse</title>
+
+<style>
+*{box-sizing:border-box;font-family:Arial, sans-serif}
+
+body{
+    margin:0;
+    min-height:100vh;
+    background:#f5f7fb;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+.app{
+    width:420px;
+    background:#fff;
+    border-radius:18px;
+    padding:25px;
+    box-shadow:0 15px 30px rgba(0,0,0,0.1);
+}
+
+h2{text-align:center;color:#4338ca}
+p.sub{text-align:center;font-size:0.85rem;color:#6b7280}
+
+input{
+    width:100%;
+    padding:10px;
+    margin-bottom:12px;
+    border-radius:8px;
+    border:1px solid #ccc;
+}
+
+button{
+    width:100%;
+    padding:10px;
+    border:none;
+    border-radius:8px;
+    background:#6366f1;
+    color:white;
+    cursor:pointer;
+}
+
+button:hover{background:#4338ca}
+
+.hidden{display:none}
+
+.option{
+    padding:10px;
+    border:1px solid #ddd;
+    border-radius:8px;
+    margin-bottom:8px;
+    cursor:pointer;
+}
+
+.progress{
+    height:6px;
+    background:#e5e7eb;
+    border-radius:10px;
+    margin-bottom:10px;
+}
+
+.bar{
+    height:100%;
+    width:0%;
+    background:#6366f1;
+    border-radius:10px;
+}
+
+.stars{
+    text-align:center;
+    font-size:1.6rem;
+    color:#fbbf24;
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<!-- LOGIN -->
+<div id="login">
+    <h2>Campus Pulse</h2>
+    <p class="sub">Student Feedback Portal</p>
+
+    <input id="name" placeholder="Name">
+    <input id="usn" placeholder="USN">
+    <input id="branch" placeholder="Branch">
+    <input id="sem" placeholder="Semester">
+
+    <button onclick="start()">Continue</button>
+</div>
+
+<!-- SURVEY -->
+<div id="survey" class="hidden">
+    <h2 id="question"></h2>
+
+    <div class="progress">
+        <div class="bar" id="bar"></div>
+    </div>
+
+    <div id="options"></div>
+
+    <button onclick="next()">Next</button>
+</div>
+
+<!-- PREVIEW -->
+<div id="preview" class="hidden">
+    <h2>Your Feedback Preview</h2>
+
+    <div class="stars" id="stars"></div>
+    <p class="sub" id="scoreText"></p>
+
+    <button onclick="submit()">Submit Feedback</button>
+</div>
+
+<!-- THANK YOU -->
+<div id="thankyou" class="hidden">
+    <h2>Thank You 🎉</h2>
+    <p class="sub" id="finalText"></p>
+</div>
+
+</div>
+
+<script>
+/* ELEMENTS */
+const loginDiv = document.getElementById("login");
+const surveyDiv = document.getElementById("survey");
+const previewDiv = document.getElementById("preview");
+const thankyouDiv = document.getElementById("thankyou");
+
+const questionEl = document.getElementById("question");
+const optionsEl = document.getElementById("options");
+const bar = document.getElementById("bar");
+const starsEl = document.getElementById("stars");
+const scoreText = document.getElementById("scoreText");
+const finalText = document.getElementById("finalText");
+
+/* DATA */
+const questions = [
+    "How is teaching quality?",
+    "How are lab facilities?",
+    "How is campus environment?"
+];
+
+const options = ["Excellent", "Good", "Average", "Poor"];
+const scores = {Excellent:4, Good:3, Average:2, Poor:1};
+
+let index = 0;
+let totalScore = 0;
+let student = {};
+
+/* START */
+function start(){
+    student.name = document.getElementById("name").value.trim();
+    student.usn = document.getElementById("usn").value.trim();
+    student.branch = document.getElementById("branch").value.trim();
+    student.sem = document.getElementById("sem").value.trim();
+
+    if(!student.name || !student.usn || !student.branch || !student.sem){
+        alert("Please fill all details");
+        return;
+    }
+
+    loginDiv.classList.add("hidden");
+    surveyDiv.classList.remove("hidden");
+    loadQuestion();
+}
+
+/* LOAD QUESTION */
+function loadQuestion(){
+    questionEl.textContent = questions[index];
+    optionsEl.innerHTML = "";
+
+    options.forEach(opt=>{
+        const div = document.createElement("div");
+        div.className = "option";
+        div.innerHTML = `
+            <label>
+                <input type="radio" name="choice" value="${opt}">
+                ${opt}
+            </label>
+        `;
+        optionsEl.appendChild(div);
+    });
+
+    bar.style.width = (index / questions.length) * 100 + "%";
+}
+
+/* NEXT */
+function next(){
+    const selected = document.querySelector('input[name="choice"]:checked');
+    if(!selected){
+        alert("Please select an option");
+        return;
+    }
+
+    totalScore += scores[selected.value];
+    index++;
+
+    if(index < questions.length){
+        loadQuestion();
+    } else {
+        showPreview();
+    }
+}
+
+/* PREVIEW */
+function showPreview(){
+    surveyDiv.classList.add("hidden");
+    previewDiv.classList.remove("hidden");
+
+    const avg = totalScore / questions.length;
+    const stars = Math.round(avg);
+
+    starsEl.textContent = "★".repeat(stars) + "☆".repeat(5 - stars);
+    scoreText.textContent = `Overall Satisfaction: ${avg.toFixed(1)} / 4`;
+}
+
+/* SUBMIT */
+function submit(){
+    previewDiv.classList.add("hidden");
+    thankyouDiv.classList.remove("hidden");
+
+    finalText.textContent =
+        student.name + " (" + student.usn + "), " +
+        student.branch + " Sem " + student.sem +
+        ". Your feedback has been recorded successfully.";
+}
+</script>
+
+</body>
+</html>
